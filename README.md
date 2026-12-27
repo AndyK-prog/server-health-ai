@@ -30,6 +30,27 @@
 - [Ollama](https://ollama.com/) для основного режима;
 - модель `qwen3.5:9b` или другая модель, указанная в настройках.
 
+## Установка Ollama и локальной модели
+
+1. Перейдите на страницу [https://ollama.com/download](https://ollama.com/download).
+2. Выберите Windows и **Download manually**, затем скачайте и запустите установщик. Выполнение удалённого сценария через `irm` не требуется.
+3. После установки закройте и заново откройте PowerShell, чтобы обновился `PATH`.
+4. Скачайте локальную модель:
+
+```powershell
+ollama pull qwen3.5:9b
+```
+
+5. Проверьте, что модель появилась:
+
+```powershell
+ollama ls
+```
+
+В списке должна быть строка `qwen3.5:9b`. Если команда `ollama` не находится после установки, ещё раз закройте и заново откройте PowerShell либо проверьте установку Ollama.
+
+Если имя профиля Windows содержит кириллицу или другие non-ASCII символы и при загрузке модели возникает `mtmd_model_loader` / `llama_model_loader`, используйте инструкцию «Ошибка загрузки модели из пути с кириллицей» в [docs/troubleshooting.md](docs/troubleshooting.md).
+
 ## Установка из ZIP без Python
 
 1. Установите Ollama и скачайте модель `qwen3.5:9b`.
@@ -47,10 +68,13 @@
 
 ```powershell
 $repo = "AndyK-prog/server-health-ai"
-$version = "0.2.0"
+$version = "0.2.1"
 $installer = "$env:TEMP\install_from_release-$version.ps1"
 
-Invoke-WebRequest "https://raw.githubusercontent.com/$repo/v$version/scripts/install_from_release.ps1" -OutFile $installer
+# Требуется для Windows PowerShell 5.1 на Windows Server 2016.
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+Invoke-WebRequest "https://raw.githubusercontent.com/$repo/v$version/scripts/install_from_release.ps1" -OutFile $installer -UseBasicParsing
 
 # При желании сначала откройте и проверьте скачанный сценарий.
 powershell -NoProfile -ExecutionPolicy Bypass -File $installer -Repo $repo -Version $version
@@ -114,7 +138,7 @@ API-ключ не сохраняется в `settings.json`. Он записыв
 .venv\Scripts\python.exe scripts\build_windows.py
 ```
 
-Скрипт использует `ServerHealthAI.spec` и создаёт onedir-комплект `dist/ServerHealthAI` и ZIP-архив с номером версии. Существующие комплект и архив не перезаписываются. Руководство по ошибкам: [docs/troubleshooting.md](docs/troubleshooting.md).
+Скрипт использует `ServerHealthAI.spec` и создаёт onedir-комплект `dist/<версия>/ServerHealthAI` и ZIP-архив с номером версии. Каталоги прошлых версий, существующий комплект и архив не перезаписываются. Руководство по ошибкам: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Ограничения текущей версии
 

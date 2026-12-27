@@ -1,4 +1,5 @@
 import time
+from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
 
@@ -86,7 +87,7 @@ def test_analysis_error_returns_saved_report(tmp_path, monkeypatch):
             raise AnalyzerError("Тестовая ошибка анализа")
 
     monkeypatch.setattr("app.service.OllamaAnalyzer", FailingAnalyzer)
-    collector = StaticCollector(CollectionBatch(events=[make_event()]))
+    collector = StaticCollector(CollectionBatch(events=[make_event(timestamp=datetime.now(UTC))]))
     client, _ = make_client(tmp_path, lambda: collector)
     with client:
         response = client.post("/api/analysis", json={"period_preset": "day", "analyzer": "ollama"})

@@ -10,9 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-DIST = ROOT / "dist"
+DIST_ROOT = ROOT / "dist"
+DIST = DIST_ROOT / VERSION
+WORK = ROOT / "build" / VERSION
 APP_DIR = DIST / "ServerHealthAI"
-ARCHIVE = DIST / f"ServerHealthAI-{VERSION}-windows-x64.zip"
+ARCHIVE = DIST_ROOT / f"ServerHealthAI-{VERSION}-windows-x64.zip"
 
 
 def main() -> None:
@@ -24,7 +26,16 @@ def main() -> None:
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
     subprocess.run(
-        [sys.executable, "-m", "PyInstaller", str(ROOT / "ServerHealthAI.spec")],
+        [
+            sys.executable,
+            "-m",
+            "PyInstaller",
+            "--distpath",
+            str(DIST),
+            "--workpath",
+            str(WORK),
+            str(ROOT / "ServerHealthAI.spec"),
+        ],
         cwd=ROOT,
         env=env,
         check=True,

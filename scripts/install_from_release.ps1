@@ -18,6 +18,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+}
+
+if ($env:USERPROFILE -match '[^\x20-\x7E]') {
+    Write-Warning 'Путь профиля содержит non-ASCII символы. Если Ollama не сможет загрузить модель, используйте OLLAMA_MODELS=C:\ollama-models по инструкции в docs/troubleshooting.md.'
+}
+
 $asset = "ServerHealthAI-$Version-windows-x64.zip"
 if ([string]::IsNullOrWhiteSpace($BaseUrl)) {
     $BaseUrl = "https://github.com/$Repo/releases/download/v$Version"

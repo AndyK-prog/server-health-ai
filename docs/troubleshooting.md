@@ -40,6 +40,40 @@
 - Проверьте выбранный период и уровни Critical/Error/Warning.
 - Нулевая статистика в отчёте с ошибкой сбора не означает, что событий не было.
 
+## Ошибка загрузки модели из пути с кириллицей
+
+Если `mtmd_model_loader` или `llama_model_loader` показывает искажённый путь внутри `C:\Users\<профиль>\.ollama\models`, используйте каталог только с ASCII-символами. Не переименовывайте учётную запись или её профиль.
+
+Сначала полностью выйдите из Ollama через системный трей. Затем выполните:
+
+```powershell
+New-Item -ItemType Directory -Force "C:\ollama-models"
+Copy-Item "$env:USERPROFILE\.ollama\models\*" "C:\ollama-models" -Recurse -Force
+setx OLLAMA_MODELS "C:\ollama-models"
+```
+
+Переменная не меняет окружение уже запущенного процесса Ollama. Полностью завершите его и проверьте, что процессы не остались:
+
+```powershell
+Get-Process ollama* -ErrorAction SilentlyContinue
+```
+
+Для контролируемого запуска в текущем PowerShell выполните и оставьте окно открытым:
+
+```powershell
+$env:OLLAMA_MODELS = "C:\ollama-models"
+ollama serve
+```
+
+Во втором PowerShell проверьте:
+
+```powershell
+ollama ls
+ollama run qwen3.5:9b
+```
+
+Если `ollama serve` сообщает `address already in use`, старый сервер Ollama ещё работает и продолжает использовать прежний каталог. После успешного прямого запуска модели повторите анализ в Server Health AI.
+
 ## Ошибка Ollama
 
 - Нажмите **Проверить сохранённое подключение** в настройках.

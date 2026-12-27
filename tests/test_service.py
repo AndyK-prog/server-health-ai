@@ -1,4 +1,5 @@
 import logging
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from app.analyzers.base import AnalyzerError
@@ -60,7 +61,7 @@ def test_analysis_error_is_saved_with_collected_statistics(tmp_path, monkeypatch
             raise AnalyzerError("Тестовый неверный ответ")
 
     monkeypatch.setattr("app.service.OllamaAnalyzer", FailingAnalyzer)
-    collector = StaticCollector(CollectionBatch(events=[make_event()]))
+    collector = StaticCollector(CollectionBatch(events=[make_event(timestamp=datetime.now(UTC))]))
     service, reports = make_service(tmp_path, collector)
     report_id = str(uuid4())
 
@@ -126,7 +127,7 @@ def test_api_key_is_redacted_from_failed_report_and_log(tmp_path, monkeypatch, c
         ConfigStore(tmp_path / "settings.json"),
         ReportStore(tmp_path / "reports", logger),
         CredentialStore(backend),
-        lambda: StaticCollector(CollectionBatch(events=[make_event()])),
+        lambda: StaticCollector(CollectionBatch(events=[make_event(timestamp=datetime.now(UTC))])),
         logger,
     )
 
