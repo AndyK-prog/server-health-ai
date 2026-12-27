@@ -10,7 +10,7 @@ dist/
 *.spec
 !ServerHealthAI.spec
 data/
-data_frozen_test/
+data_*_test/
 .playwright-mcp/
 .env
 *.evtx
