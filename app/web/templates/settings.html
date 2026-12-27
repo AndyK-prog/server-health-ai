@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Настройки — Server Health AI{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='/settings.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Локальная конфигурация</p><h1>Настройки</h1></div>
+  <a class="button button--secondary" href="/">Вернуться к дашборду</a>
+</div>
+<div id="settings-message" role="status" aria-live="polite" hidden></div>
+
+<form id="settings-form" class="settings-layout">
+  <section class="card">
+    <h2>Подключение Ollama</h2>
+    <label>Сервис<input value="Ollama" disabled></label>
+    <label>URL сервера<input name="ollama_host" type="url" required></label>
+    <label>Модель<input name="ollama_model" required></label>
+    <label>Таймаут, секунды<input name="ollama_timeout" type="number" min="5" max="1800" required></label>
+    <p class="hint">Для локальной Ollama API-ключ не нужен. Модель выгружается из памяти после ответа (<code>keep_alive: 0</code>), файл остаётся на диске.</p>
+    <button id="test-ollama" class="button button--secondary" type="button">Проверить сохранённое подключение</button>
+  </section>
+
+  <section class="card">
+    <h2>Обработка событий</h2>
+    <fieldset><legend>Уровни событий</legend>
+      <label class="check"><input name="levels" type="checkbox" value="1"> Critical</label>
+      <label class="check"><input name="levels" type="checkbox" value="2"> Error</label>
+      <label class="check"><input name="levels" type="checkbox" value="3"> Warning</label>
+    </fieldset>
+    <label>Максимум событий<input name="max_events" type="number" min="1" max="100000" required></label>
+    <label>Максимум групп<input name="max_groups" type="number" min="1" max="1000" required></label>
+    <label>Максимум символов сообщения<input name="max_message_chars" type="number" min="100" max="10000" required></label>
+    <label>Ограничение данных анализа, символы<input name="max_analysis_chars" type="number" min="1000" max="500000" required></label>
+  </section>
+
+  <section class="card">
+    <h2>Период и хранение</h2>
+    <label>Период по умолчанию<select name="period_preset"><option value="day">Последние сутки</option><option value="week">Последняя неделя</option><option value="custom">Произвольный</option></select></label>
+    <label>Начало произвольного периода<input name="custom_start" type="datetime-local"></label>
+    <label>Окончание произвольного периода<input name="custom_end" type="datetime-local"></label>
+    <label>Срок хранения отчётов, дни<input name="report_retention_days" type="number" min="0" max="3650" required></label>
+    <p class="hint">0 — без ограничения. Очистка затрагивает только отчёты приложения в data/reports.</p>
+    <label>Уровень логирования<select name="log_level"><option>DEBUG</option><option>INFO</option><option>WARNING</option><option>ERROR</option></select></label>
+    <button class="button" type="submit">Сохранить настройки</button>
+  </section>
+</form>
+
+<section class="card api-key-card">
+  <h2>API-ключ Ollama</h2>
+  <p id="api-key-state" class="muted"></p>
+  <form id="api-key-form" class="inline-form">
+    <label>Новый ключ<input id="api-key" type="password" autocomplete="off" required></label>
+    <button class="button" type="submit">Сохранить/заменить</button>
+    <button id="delete-api-key" class="button button--danger" type="button">Удалить ключ</button>
+  </form>
+  <p class="hint">Ключ сохраняется в Windows Credential Manager и не записывается в settings.json, отчёты или логи.</p>
+</section>
+{% endblock %}

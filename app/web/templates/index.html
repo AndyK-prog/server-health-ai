@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — Server Health AI{% endblock %}
+{% block scripts %}
+<script>window.INITIAL_REPORT_ID = {{ initial_report_id | tojson }};</script>
+<script src="{{ url_for('static', path='/app.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Windows Event Log · System</p>
+    <h1>Состояние сервера</h1>
+    <p class="muted">Локальный анализ подготовленных событий через Ollama.</p>
+  </div>
+  <a class="button button--secondary" href="/settings">Настроить Ollama</a>
+</div>
+
+<section class="card" aria-labelledby="analysis-title">
+  <h2 id="analysis-title">Новый анализ</h2>
+  <form id="analysis-form" class="analysis-form">
+    <label>Период
+      <select id="period-preset" name="period_preset">
+        <option value="day">Последние сутки</option>
+        <option value="week">Последняя неделя</option>
+        <option value="custom">Произвольный период</option>
+      </select>
+    </label>
+    <label id="custom-start-wrap" hidden>Начало
+      <input id="custom-start" type="datetime-local" name="custom_start">
+    </label>
+    <label id="custom-end-wrap" hidden>Окончание
+      <input id="custom-end" type="datetime-local" name="custom_end">
+    </label>
+    <label>Анализатор
+      <select id="analyzer" name="analyzer">
+        <option value="ollama">Ollama · qwen3.5:9b</option>
+        <option value="demo">Демо · синтетические данные</option>
+      </select>
+    </label>
+    <div class="form-actions">
+      <button id="run-analysis" class="button" type="submit">Сформировать отчёт</button>
+    </div>
+  </form>
+  <p class="hint">Демо-режим не читает Windows Event Log и не вызывает ИИ.</p>
+  <div id="job-panel" class="job-panel" role="status" aria-live="polite" hidden></div>
+</section>
+
+<div id="error-banner" class="alert alert--error" role="alert" hidden></div>
+<section id="empty-report" class="empty-state">
+  <h2 id="empty-title">Отчёт ещё не выбран</h2>
+  <p id="empty-text">Выберите период и сформируйте новый отчёт или откройте сохранённый в истории.</p>
+</section>
+
+<div id="report" hidden>
+  <section class="card report-overview" aria-labelledby="report-title">
+    <div class="report-heading">
+      <div>
+        <p class="eyebrow">Сохранённый отчёт</p>
+        <h2 id="report-title">Результат анализа</h2>
+      </div>
+      <div id="overall-status" class="status-badge"></div>
+    </div>
+    <p id="report-meta" class="muted"></p>
+    <div id="demo-notice" class="alert alert--warning" hidden>Демонстрационный анализ, Ollama не использовалась.</div>
+    <div id="execution-error" class="alert alert--error" role="alert" hidden></div>
+    <p id="report-summary" class="summary"></p>
+  </section>
+
+  <section aria-labelledby="stats-title">
+    <h2 id="stats-title">Собранная статистика</h2>
+    <dl class="stat-grid">
+      <div class="stat-card"><dt><span aria-hidden="true">●</span> Всего обработано</dt><dd id="stat-total">0</dd></div>
+      <div class="stat-card stat-card--critical"><dt><span aria-hidden="true">⛔</span> Critical</dt><dd id="stat-critical">0</dd></div>
+      <div class="stat-card stat-card--error"><dt><span aria-hidden="true">◆</span> Error</dt><dd id="stat-error">0</dd></div>
+      <div class="stat-card stat-card--warning"><dt><span aria-hidden="true">⚠</span> Warning</dt><dd id="stat-warning">0</dd></div>
+    </dl>
+    <p class="hint">Числа получены из собранных событий, а не из ответа модели.</p>
+  </section>
+
+  <section class="card" aria-labelledby="problems-title">
+    <h2 id="problems-title">Проблемы и рекомендации</h2>
+    <div id="problems"></div>
+  </section>
+
+  <div class="two-columns">
+    <section class="card" aria-labelledby="groups-title">
+      <h2 id="groups-title">Основные группы событий</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Источник</th><th>Event ID</th><th>Уровень</th><th>Кол-во</th><th>Сообщение</th></tr></thead>
+          <tbody id="groups-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="providers-title">
+      <h2 id="providers-title">Частые источники</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Источник</th><th>Количество</th></tr></thead>
+          <tbody id="providers-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="limitations-title">
+    <h2 id="limitations-title">Ограничения анализа</h2>
+    <ul id="limitations"></ul>
+    <h3>Неопределённости</h3>
+    <ul id="uncertainties"></ul>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="history-title">
+  <div class="section-heading"><h2 id="history-title">История отчётов</h2><button id="refresh-history" class="button button--ghost" type="button">Обновить</button></div>
+  <div id="history" class="history-list"></div>
+</section>
+{% endblock %}

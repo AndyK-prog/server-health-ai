@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "server-health-ai"
+version = "0.2.0"
+description = "Локальный анализ журнала Windows System через Ollama"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "jinja2>=3.1",
+  "pydantic>=2.10",
+  "ollama>=0.4",
+  "httpx>=0.27",
+  "keyring>=25",
+  "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8",
+]
+build = [
+  "pyinstaller>=6.0,<7",
+]
+
+[project.scripts]
+server-health-ai = "app.main:run"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["web/templates/*.html", "web/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
